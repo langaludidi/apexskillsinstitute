@@ -47,20 +47,35 @@ const markCurrentNavigation=(html,pagePath)=>{
     return target===section&&!isCta?`<a${attrs} aria-current="page">`:`<a${attrs}>`;
   }));
 };
+// Search-result copy is intentionally aligned to the published institutional, non-credit-bearing offering.
+const seoCopy={
+ '/':['Short Courses & Skills Training | Apex Skills Institute','Explore practical short courses and professional skills training across nine schools in South Africa, for individuals and organisations.'],
+ '/programmes':['Short Courses & Professional Training | Apex Skills Institute','Browse 60 practical short courses in digital skills, business, finance, project management, safety, logistics, agriculture and public-sector training.'],
+ '/schools':['Nine Skills Training Schools | Apex Skills Institute','Explore nine schools of applied learning, from digital technology and data to business, finance, public-sector management, safety and agriculture.'],
+ '/about':['About Apex Skills Institute | South African Skills Training','Learn about Apex Skills Institute, its practical learning model and professional skills programmes for individuals and organisations in South Africa.'],
+ '/for-organisations':['Corporate & Workforce Training | Apex Skills Institute','Arrange practical group training and workplace skills development for teams, businesses and public institutions in South Africa.'],
+ '/contact':['Contact Apex Skills Institute | Training Enquiries','Contact Apex Skills Institute in the Eastern Cape for short course enquiries, learner admissions and customised organisational training.']
+};
+const decodeMarkup=s=>String(s).replace(/&(?:amp|quot|apos|lt|gt|#39|#160|nbsp);/g,m=>({'&amp;':'&','&quot;':'"','&apos;':"'",'&lt;':'<','&gt;':'>','&#39;':"'",'&#160;':' ','&nbsp;':' '}[m]||m));
+const shorten=(s,max=156)=>s.length<=max?s:s.slice(0,max-1).replace(/\s+\S*$/,'').trim()+'…';
+const courseMetadata=html=>{for(const m of html.matchAll(/<script\b[^>]*type=(['"])application\/ld\+json\1[^>]*>([\s\S]*?)<\/script>/gi)){try{const d=JSON.parse(m[2]);if(d['@type']==='Course'&&d.name&&d.description){return [d.name+' Course | Apex Skills Institute',shorten(d.description.replace(/^Build practical capability in /,'Build practical skills in ').replace(/\bai\b/gi,'AI').replace(/\bexcel\b/gi,'Excel').replace(/\bsql\b/gi,'SQL').replace(/\bpower bi\b/gi,'Power BI').replace(/\bpopia\b/gi,'POPIA').replace(/\bpivottables\b/gi,'PivotTables'))]}}catch{}}return null};
 const normaliseSocialMetadata=(html,pagePath)=>{
   const route=canonicalRoute(pagePath);
   if(route.startsWith('/admin/')) return html;
   const canonical=`${SITE}${route==='/'?'/':route}`;
   const image=`${SITE}/assets/apex-social-card-v3.jpg`;
-  const title=(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'Apex Skills Institute').trim();
-  const description=(html.match(/<meta\b[^>]*name=(['"])description\1[^>]*content=(['"])([^'"]*)\2[^>]*>/i)?.[3]
+  const originalTitle=(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'Apex Skills Institute').trim();
+  const originalDescription=(html.match(/<meta\b[^>]*name=(['"])description\1[^>]*content=(['"])([^'"]*)\2[^>]*>/i)?.[3]
     ||html.match(/<meta\b[^>]*content=(['"])([^'"]*)\1[^>]*name=(['"])description\3[^>]*>/i)?.[2]
     ||'Practical, applied professional and skills programmes for individuals and organisations.').trim();
+  const copy=seoCopy[route]||(route.startsWith('/programmes/')?courseMetadata(html):null)||[decodeMarkup(originalTitle),decodeMarkup(originalDescription)];
+  const title=esc(copy[0]),description=esc(copy[1]);
   const tags=`<link rel="canonical" href="${canonical}"><meta property="og:locale" content="en_ZA"><meta property="og:site_name" content="Apex Skills Institute"><meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${image}"><meta property="og:image:secure_url" content="${image}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Apex Skills Institute — Practical Learning for Real Capability"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="Apex Skills Institute — Practical Learning for Real Capability">`;
-  let out=html
+  let out=html.replace(/<title[^>]*>[\s\S]*?<\/title>/i,'<title>'+title+'</title>')
+    .replace(/<meta\b(?=[^>]*\bname=(['"])description\1)[^>]*>/gi,'')
     .replace(/<link\b[^>]*rel=(['"])canonical\1[^>]*>/gi,'')
     .replace(/<meta\b[^>]*(?:property|name)=(['"])(?:og:[^'"]+|twitter:[^'"]+)\1[^>]*>/gi,'');
-  return out.replace('</head>',`${tags}</head>`);
+  return out.replace('</head>',`<meta name="description" content="${description}">${tags}</head>`);
 };
 const MEDIA='/assets/media/';
 const formCss=`<style id="apex-form-feedback">.form-feedback{margin-top:14px;padding:12px 14px;border-radius:8px;background:#eef3fb;color:#07183d}.form-feedback:empty{display:none}.form-feedback.success{background:#e8f6ed;color:#155b31}.form-feedback.error{background:#fff0ed;color:#8c241b}button:disabled{cursor:wait;opacity:.7}</style>`;
@@ -127,6 +142,15 @@ const applyRouteImage=(html,pagePath)=>{
   }
   return out;
 };
+// Display the existing published detail-page fee consistently in every programme list.
+const programmeFees=new Map(Object.entries(RECOVERED).filter(([p])=>p.startsWith('/programmes/')).map(([p,h])=>[p,h.match(/<strong\b[^>]*class=(['"])programme-fee\1[^>]*>([^<]+)<\/strong>/i)?.[2]]).filter(([,fee])=>fee&&/^R[\d\s,.]+$/.test(fee)));
+const renderProgrammeRowFees=html=>html.replace(/<a\b[^>]*class=(['"])program-row\1[^>]*>[\s\S]*?<\/a>/gi,row=>{
+ const href=row.match(/\bhref=(['"])([^'"]+)\1/i)?.[2],fee=programmeFees.get(href);
+ if(!fee)return row;
+ const amount='<span class="meta program-price">'+esc(fee)+'</span>';
+ if(/class=(['"])[^'"]*\bprogram-price\b[^'"]*\1/i.test(row))return row.replace(/<span\b[^>]*class=(['"])[^'"]*\bprogram-price\b[^'"]*\1[^>]*>[\s\S]*?<\/span>/i,amount);
+ return row.replace(/<span\b[^>]*class=(['"])arrow\1/i,amount+'<span class="arrow"');
+});
 const cleanHtml=(html,pagePath)=>{
   let out=html.replace(/\b(href|src|action)=(['"])(.*?)\2/gi,(m,a,q,u)=>`${a}=${q}${cleanInternalUrl(u,pagePath)}${q}`);
   if(pagePath.startsWith('/programmes/')) out=out.replace(/href=(['"])\/contact\?programme=([A-Z0-9-]+)\1/gi,(m,q,code)=>'href='+q+'/apply?programme='+code+q);
@@ -144,14 +168,14 @@ const cleanHtml=(html,pagePath)=>{
   const preferred=imageForRoute(pagePath)?.[0]||'institutional/home_team_collaboration.webp';
   rendered=rendered.replace(/\/assets\/(?:group|learner)\.webp/g,`/assets/media/${preferred}`);
   rendered=rendered.replace(/\/assets\/schools\/[^"'<>\s]+\.webp/g,`/assets/media/${preferred}`);
-  return rendered;
+  return renderProgrammeRowFees(rendered);
 };
 
 function shell({title,description,label,heading,body}){
 return normaliseSocialMetadata(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0A1B4A"><title>${esc(title)} | Apex Skills Institute</title><meta name="description" content="${esc(description)}"><link rel="stylesheet" href="/assets/styles.css?v=2.13.0">${cookieHead}${designHead}</head><body><a class="skip" href="#main">Skip to content</a><header><div class="wrap head"><a class="brand" href="/" aria-label="Apex Skills Institute home"><img src="/assets/brand/apex-logo-light-hd.webp" alt="Apex Skills Institute"></a><nav aria-label="Primary navigation"><a href="/schools">Schools</a><a href="/programmes">Programmes</a><a href="/for-organisations">For Organisations</a><a href="/about">About</a><a href="/contact">Contact</a><a class="nav-cta" href="/contact">Enquire</a></nav><button class="menu" aria-expanded="false" aria-label="Open menu"><span></span><span></span><span></span></button></div></header><main id="main"><section class="page-hero"><div class="wrap"><div class="eyebrow">${esc(label)}</div><h1>${esc(heading)}</h1><p class="lead">Effective 21 August 2026 · Version 1.0</p><div class="status-note"><strong>Draft — Legal Review.</strong> This page is published for institutional transparency and remains subject to review by an appropriate South African legal or privacy professional.</div></div></section><section class="section"><div class="wrap" style="max-width:900px"><div class="legal-copy">${body}</div></div></section></main>${footer()}<script src="/assets/site.js?v=2.13.0"></script>${cookieScript}</body></html>`,locationFor(title))}
 function locationFor(title){return title==='Terms and Conditions'?'/terms-and-conditions':title==='Privacy Policy'?'/privacy-policy':title==='Cookie Policy'?'/cookie-policy':'/disclaimer'}
 function footer(){return `<footer><div class="wrap"><div class="foot-grid"><div><img class="footer-logo" src="/assets/brand/apex-logo-dark-hd.webp" alt="Apex Skills Institute"><p>Practical learning for real capability.</p></div><div><h3 class="footer-heading">Explore</h3><a href="/schools">Schools</a><a href="/programmes">Programmes</a><a href="/for-organisations">For Organisations</a></div><div><h3 class="footer-heading">Legal</h3><a href="/terms-and-conditions">Terms and Conditions</a><a href="/privacy-policy">Privacy Policy</a><a href="/cookie-policy">Cookie Policy</a><a href="#cookie-settings" class="cookie-settings-link">Cookie Settings</a><a href="/disclaimer">Disclaimer</a><a href="/payment-flexibility">Payment Flexibility</a></div><div><h3 class="footer-heading">Contact</h3><a href="tel:+27731433319">073 143 3319</a><a href="mailto:info@apexskillsinstitute.co.za">info@apexskillsinstitute.co.za</a><span>Port Elizabeth, Eastern Cape</span></div></div><div class="fine"><span>Apex Skills Institute (Pty) Ltd · 2026/153633/07</span><span>© 2026 Apex Skills Institute</span></div></div></footer>`}
-const s=(h,p)=>`<section><h2>${h}</h2>${p}</section>`;
+const s=(h,p)=>`<section${h==='3. Programme status'?' id="programme-status"':''}><h2>${h}</h2>${p}</section>`;
 const list=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 const TERMS=shell({title:'Terms and Conditions',description:'Terms governing the Apex Skills Institute website, programme enrolment, fees, payment flexibility, learning and related services.',label:'Legal',heading:'Terms and Conditions',body:
  s('1. About Apex Skills Institute',`<p>Apex Skills Institute (Pty) Ltd (“Apex”, “we”, “us” or “our”) is a South African private company providing professional-development, applied-learning, workforce-development and organisational-capability programmes.</p><p><strong>Registration number:</strong> 2026/153633/07<br><strong>Registered office:</strong> 27 Trichardt Street, Parsons Hill, Port Elizabeth, Eastern Cape, 6001, South Africa.</p>`)+
@@ -381,13 +405,14 @@ const field=(form,key,max=4000)=>String(form.get(key)||'').trim().slice(0,max);
 async function handleEnquiry(req,res,type){
   if(req.method!=='POST'){res.statusCode=405;res.setHeader('Allow','POST');return res.end('Method Not Allowed')}
   const raw=await readBody(req),contentType=req.headers['content-type']||'';let form;
-  if(contentType.includes('application/json'))form=new Map(Object.entries(JSON.parse(raw.toString('utf8')||'{}')));
+  if(contentType.includes('application/json')){try{const data=JSON.parse(raw.toString('utf8')||'{}');if(!data||typeof data!=='object'||Array.isArray(data))throw Error();form=new Map(Object.entries(data))}catch{return jsonReply(res,400,{message:'Invalid enquiry data. Please try again.'})}}
   else form=new URLSearchParams(raw.toString('utf8'));
   if(field(form,'website',200)){res.statusCode=200;res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({ok:true}))}
   const name=field(form,'name',160),email=field(form,'email',254);
   const programme=field(form,'programme',240)||field(form,'programmes',240);
   const message=type==='contact'?field(form,'message',6000):(field(form,'notes',6000)||programme);
   if(name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||message.length<5){res.statusCode=422;res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({message:'Please complete your name, a valid email address and enquiry details.'}))}
+  if(type==='group_training'&&(!field(form,'organisation',200)||!field(form,'programme',240)&&!field(form,'programmes',240)||!Number.isInteger(Number(field(form,'learner_count',8)))||Number(field(form,'learner_count',8))<1))return jsonReply(res,422,{message:'Please enter the organisation, programme and a positive whole number of learners.'});
   const reference=`APX-${new Date().toISOString().slice(0,10).replaceAll('-','')}-${crypto.randomUUID().slice(0,8).toUpperCase()}`;
   const payload={reference,enquiry_type:type,name,email,phone:field(form,'phone',80)||null,organisation:field(form,'organisation',200)||null,interest:field(form,'interest',200)||null,programme:programme||null,learner_count:Number(field(form,'learner_count',8))||null,delivery_format:field(form,'format',100)||null,message};
   const saved=await fetch(`${SUPABASE_URL}/rest/v1/public_enquiries`,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload)});
