@@ -13,7 +13,7 @@
     },
     {
       "src": "/data/recovered(?:/.*)?",
-      "status": 404
+      "dest": "/api/index.js?path=__recovery-blocked"
     },
     {
       "src": "/admin/leaner/?",
