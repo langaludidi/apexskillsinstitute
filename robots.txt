@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /data/recovered/
+Disallow: /release-check/
+Sitemap: https://apexskillsinstitute.co.za/sitemap.xml
