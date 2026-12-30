@@ -278,6 +278,27 @@ function admissionPage(catalogue,values={},error='',reference=''){
  let html=RECOVERED['/contact'].replace(/<title[^>]*>[\s\S]*?<\/title>/i,'<title>Apply | Apex Skills Institute</title>').replace(/<main\b[\s\S]*?<\/main>/i,main).replace(/<meta\b[^>]*name="description"[^>]*>/i,'<meta name="description" content="Apply for an Apex Skills Institute programme.">');
  return cleanHtml(html,'/apply').replace('</head>',formCss+'</head>');
 }
+// Send only after a recorded submission and a durable database mail claim.
+async function sendSubmissionMail(kind,reference,applicationId,email,programme){
+  const key=process.env.RESEND_API_KEY||process.env.resend;
+  if(!key){console.warn('Apex notification not configured',kind,reference);return}
+  try{
+    const claim=await fetch(SUPABASE_URL+'/rest/v1/rpc/claim_website_mail',{method:'POST',headers:apiHeaders,body:JSON.stringify({p_kind:kind,p_reference:reference,p_application_id:applicationId||null}),signal:AbortSignal.timeout(5000)});
+    if(!claim.ok||await claim.json()!==true){console.warn('Apex notification claim declined',kind,reference);return}
+    const learner=kind==='learner';
+    const msg=[
+      {label:'applicant',to:[email],subject:learner?'Apex programme application received — '+reference:'Apex enquiry received — '+reference,text:learner?'Thank you for applying to Apex Skills Institute. Your application reference is '+reference+'. We will review your application and contact you about the next steps. This is not an offer of admission or confirmation of payment.':'Thank you for contacting Apex Skills Institute. Your enquiry reference is '+reference+'. Our team will respond as soon as possible.'},
+      {label:'administrator',to:[learner?'chairman@apexskillsinstitute.co.za':'info@apexskillsinstitute.co.za'],subject:learner?'New Apex learner application — '+reference:'New Apex website enquiry — '+reference,text:learner?'A new learner application has been received. Reference: '+reference+'. Review it at https://apexskillsinstitute.co.za/admin/learners/.':'A website enquiry has been received. Reference: '+reference+'. Reply to the enquiry sender or review the recorded enquiry.','reply_to':email}
+    ];
+    await Promise.allSettled(msg.map(async m=>{
+      try{
+        const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','Idempotency-Key':'apex-'+reference+'-'+m.label},body:JSON.stringify({from:'Apex Skills Institute <noreply@apexskillsinstitute.co.za>',to:m.to,subject:m.subject,text:m.text,reply_to:m.reply_to||'info@apexskillsinstitute.co.za'}),signal:AbortSignal.timeout(7000)});
+        if(!response.ok)console.warn('Apex notification rejected',kind,reference,m.label,response.status);else console.info('Apex notification accepted',kind,reference,m.label);
+      }catch{console.warn('Apex notification transport failure',kind,reference,m.label)}
+    }));
+  }catch{console.warn('Apex notification processing failure',kind,reference)}
+}
+
 async function handleAdmission(req,res,incoming){
  const method=req.method||'GET';
  const send=(status,html)=>{res.statusCode=status;res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');return res.end(method==='HEAD'?undefined:html)};
@@ -301,6 +322,7 @@ async function handleAdmission(req,res,incoming){
   if(!saved.ok)throw new Error('Application RPC returned '+saved.status);
   const result=await saved.json(),ref=result[0]?.application_reference;
   if(!ref)throw new Error('Missing application reference');
+  await sendSubmissionMail('learner',ref,result[0]?.application_id,values.email,programme.title);
   return send(201,admissionPage(catalogue,{},'',ref));
  }catch(e){console.error('Application submission failed',e.message);return send(503,admissionPage(catalogue,values,'We could not confirm your application. Please contact info@apexskillsinstitute.co.za before submitting again.'))}
 }
@@ -321,6 +343,7 @@ async function handleEnquiry(req,res,type){
   const payload={reference,enquiry_type:type,name,email,phone:field(form,'phone',80)||null,organisation:field(form,'organisation',200)||null,interest:field(form,'interest',200)||null,programme:programme||null,learner_count:Number(field(form,'learner_count',8))||null,delivery_format:field(form,'format',100)||null,message};
   const saved=await fetch(`${SUPABASE_URL}/rest/v1/public_enquiries`,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload)});
   if(!saved.ok){console.error('Enquiry save failed',saved.status,await saved.text());res.statusCode=503;res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({message:'Your enquiry could not be saved right now. Please try again or email info@apexskillsinstitute.co.za.'}))}
+  await sendSubmissionMail('enquiry',reference,null,email,programme);
   res.statusCode=201;res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');return res.end(JSON.stringify({ok:true,reference}));
 }
 
