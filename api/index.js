@@ -1,4 +1,18 @@
-const ORIGIN='https://apex-skills-institute-rmlx0fgdj-ludidil-5352s-projects.vercel.app';
+const RECOVERED=Object.assign(Object.create(null),
+  require('../data/recovered/pages-01.json'),
+  require('../data/recovered/pages-02.json'),
+  require('../data/recovered/pages-03.json'),
+  require('../data/recovered/pages-04.json'),
+  require('../data/recovered/pages-05.json'),
+  require('../data/recovered/pages-06.json'),
+  require('../data/recovered/pages-07.json'),
+  require('../data/recovered/pages-08.json'),
+  require('../data/recovered/pages-09.json'),
+  require('../data/recovered/pages-10.json'),
+  require('../data/recovered/pages-11.json'),
+  require('../data/recovered/pages-12.json'),
+  require('../data/recovered/pages-13.json')
+);
 const SITE='https://apexskillsinstitute.co.za';
 const SUPABASE_URL='https://vmgmjvakronmkncipzhh.supabase.co';
 const SUPABASE_KEY='sb_publishable_KSA8xpm5fMS7IsckTTQEjQ_nCgAh5UB';
@@ -124,7 +138,11 @@ const cleanHtml=(html,pagePath)=>{
   out=out.replace(/(<a[^>]+href="\/disclaimer"[^>]*>Disclaimer<\/a>)/i,'$1 · <a href="/cookie-policy" style="display:inline;margin:0">Cookie Policy</a> · <a href="#cookie-settings" class="cookie-settings-link" style="display:inline;margin:0">Cookie Settings</a>');
   out=out.replace(/(<h3 class="footer-heading">Institution<\/h3>[\s\S]*?<a href="\/about">About Apex<\/a>)/i,'$1<a href="/faculty-network">Faculty Network</a>');
   if(!out.includes('/assets/cookie-consent.js')) out=out.replace('</body>',`${cookieScript}</body>`);
-  return applyRouteImage(normaliseSocialMetadata(markCurrentNavigation(out,pagePath),pagePath),pagePath);
+  let rendered=applyRouteImage(normaliseSocialMetadata(markCurrentNavigation(out,pagePath),pagePath),pagePath);
+  const preferred=imageForRoute(pagePath)?.[0]||'institutional/home_team_collaboration.webp';
+  rendered=rendered.replace(/\/assets\/(?:group|learner)\.webp/g,`/assets/media/${preferred}`);
+  rendered=rendered.replace(/\/assets\/schools\/[^"'<>\s]+\.webp/g,`/assets/media/${preferred}`);
+  return rendered;
 };
 
 function shell({title,description,label,heading,body}){
@@ -236,25 +254,24 @@ async function handleEnquiry(req,res,type){
 module.exports=async function(req,res){
   try{
     const incoming=new URL(req.url||'/',SITE);
-    const p=incoming.pathname;
+    const originalPath=incoming.pathname;
+    const routePath= /^\/api\/index(?:\.js)?$/.test(originalPath) && incoming.searchParams.has('path') ? '/'+incoming.searchParams.get('path').replace(/^\/+/, '') : originalPath;
+    const p=routePath.length>1?routePath.replace(/\/+$/, ''):routePath;
     if(p==='/api/enquiries')return handleEnquiry(req,res,'contact');
     if(p==='/api/group-training')return handleEnquiry(req,res,'group_training');
     if(p==='/terms'||p==='/terms.html'){res.statusCode=308;res.setHeader('Location','/terms-and-conditions');return res.end()}
     if(p==='/privacy'||p==='/privacy.html'||p==='/popia'||p==='/popia-policy'){res.statusCode=308;res.setHeader('Location','/privacy-policy');return res.end()}
     if(p==='/index'||p==='/index.html'||p.endsWith('.html')){res.statusCode=308;res.setHeader('Location',canonicalRoute(p)+(incoming.search||''));return res.end()}
     if(LEGAL[p]){const b=Buffer.from(LEGAL[p]);res.statusCode=200;res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','public, max-age=0, must-revalidate');res.setHeader('Content-Length',String(b.length));return res.end(b)}
-    let originPath=p;
-    if(!/\.[a-z0-9]{2,8}$/i.test(p) && p!=='/') originPath=p+'.html';
-    const u=new URL(originPath+incoming.search,ORIGIN);
-    const r=await fetch(u,{method:req.method||'GET',headers:{'user-agent':req.headers['user-agent']||'Apex-clean-url-proxy','accept':req.headers.accept||'*/*'}});
-    res.statusCode=r.status;
-    const type=r.headers.get('content-type')||'';
-    for(const [k,v] of r.headers){if(!['content-encoding','content-length','transfer-encoding','connection','location'].includes(k.toLowerCase()))res.setHeader(k,v)}
-    if(r.status>=300&&r.status<400&&r.headers.get('location')){const l=r.headers.get('location');res.setHeader('Location',l.replace(/\.html(?=$|[?#])/i,''))}
-    res.setHeader('X-Apex-Release-Layer','v2.15-phase1');
-    let b=Buffer.from(await r.arrayBuffer());
-    if(type.includes('text/html')) b=Buffer.from(cleanHtml(b.toString('utf8'),p),'utf8');
+    const method=(req.method||'GET').toUpperCase();
+    if(method!=='GET'&&method!=='HEAD'){res.statusCode=405;res.setHeader('Allow','GET, HEAD');return res.end('Method Not Allowed')}
+    if(!Object.hasOwn(RECOVERED,p)){res.statusCode=404;res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(method==='HEAD'?undefined:'<!doctype html><html lang="en"><head><title>Page not found | Apex Skills Institute</title></head><body><h1>Page not found</h1><p><a href="/">Return to the Apex website</a></p></body></html>')}
+    const b=Buffer.from(cleanHtml(RECOVERED[p],p),'utf8');
+    res.statusCode=200;
+    res.setHeader('Content-Type','text/html; charset=utf-8');
+    res.setHeader('Cache-Control','public, max-age=0, must-revalidate');
+    res.setHeader('X-Apex-Release-Layer','recovery-local');
     res.setHeader('Content-Length',String(b.length));
-    res.end(b);
-  }catch(e){console.error('Apex release proxy failed',e);res.statusCode=503;res.setHeader('Content-Type','text/plain; charset=utf-8');res.end('Apex Skills Institute is temporarily unavailable. Please try again shortly.')}
+    return res.end(method==='HEAD'?undefined:b);
+  }catch(e){console.error('Apex local website failed',e);res.statusCode=503;res.setHeader('Content-Type','text/plain; charset=utf-8');res.end('Apex Skills Institute is temporarily unavailable. Please try again shortly.')}
 };
