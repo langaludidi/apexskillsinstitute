@@ -12,7 +12,7 @@
       "continue": true
     },
     {
-      "src": "/data/recovered(?:/.*)?",
+      "src": "/(?:data/recovered|lib|supabase|scripts|test)(?:/.*)?",
       "dest": "/api/index.js?path=__recovery-blocked"
     },
     {

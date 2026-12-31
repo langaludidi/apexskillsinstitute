@@ -1,0 +1,362 @@
+[
+  {
+    "programme_code": "BUS-101",
+    "slug": "entrepreneurship-fundamentals",
+    "fee_zar": "2950",
+    "display": "R2 950"
+  },
+  {
+    "programme_code": "BUS-102",
+    "slug": "starting-and-growing-a-small-business",
+    "fee_zar": "3750",
+    "display": "R3 750"
+  },
+  {
+    "programme_code": "BUS-103",
+    "slug": "tender-readiness-for-smes",
+    "fee_zar": "2450",
+    "display": "R2 450"
+  },
+  {
+    "programme_code": "BUS-104",
+    "slug": "cooperative-governance-and-management",
+    "fee_zar": "3250",
+    "display": "R3 250"
+  },
+  {
+    "programme_code": "BUS-105",
+    "slug": "business-planning-and-funding-readiness",
+    "fee_zar": "3250",
+    "display": "R3 250"
+  },
+  {
+    "programme_code": "BUS-106",
+    "slug": "digital-entrepreneurship-and-e-commerce",
+    "fee_zar": "3250",
+    "display": "R3 250"
+  },
+  {
+    "programme_code": "FIN-101",
+    "slug": "bookkeeping-fundamentals",
+    "fee_zar": "3750",
+    "display": "R3 750"
+  },
+  {
+    "programme_code": "FIN-102",
+    "slug": "payroll-administration",
+    "fee_zar": "3250",
+    "display": "R3 250"
+  },
+  {
+    "programme_code": "FIN-103",
+    "slug": "finance-for-non-financial-managers",
+    "fee_zar": "4950",
+    "display": "R4 950"
+  },
+  {
+    "programme_code": "FIN-104",
+    "slug": "budgeting-and-cash-flow-management",
+    "fee_zar": "3750",
+    "display": "R3 750"
+  },
+  {
+    "programme_code": "ADM-101",
+    "slug": "office-administration",
+    "fee_zar": "3250",
+    "display": "R3 250"
+  },
+  {
+    "programme_code": "ADM-102",
+    "slug": "records-and-information-management",
+    "fee_zar": "3250",
+    "display": "R3 250"
+  },
+  {
+    "programme_code": "HR-101",
+    "slug": "hr-administration-fundamentals",
+    "fee_zar": "3750",
+    "display": "R3 750"
+  },
+  {
+    "programme_code": "HR-102",
+    "slug": "labour-relations-for-supervisors",
+    "fee_zar": "4950",
+    "display": "R4 950"
+  },
+  {
+    "programme_code": "HR-103",
+    "slug": "recruitment-and-selection-administration",
+    "fee_zar": "2750",
+    "display": "R2 750"
+  },
+  {
+    "programme_code": "PFM-101",
+    "slug": "public-sector-financial-management-essentials",
+    "fee_zar": "5250",
+    "display": "R5 250"
+  },
+  {
+    "programme_code": "ADM-103",
+    "slug": "customer-service-and-frontline-administration",
+    "fee_zar": "2450",
+    "display": "R2 450"
+  },
+  {
+    "programme_code": "HR-104",
+    "slug": "performance-management-and-discipline",
+    "fee_zar": "4950",
+    "display": "R4 950"
+  },
+  {
+    "programme_code": "OHS-101",
+    "slug": "occupational-health-and-safety-management",
+    "fee_zar": "4250",
+    "display": "R4 250"
+  },
+  {
+    "programme_code": "OHS-102",
+    "slug": "hazard-identification-and-risk-assessment-hira",
+    "fee_zar": "2750",
+    "display": "R2 750"
+  },
+  {
+    "programme_code": "OHS-103",
+    "slug": "incident-investigation",
+    "fee_zar": "2750",
+    "display": "R2 750"
+  },
+  {
+    "programme_code": "OHS-104",
+    "slug": "construction-health-and-safety-essentials",
+    "fee_zar": "3750",
+    "display": "R3 750"
+  },
+  {
+    "programme_code": "RSK-101",
+    "slug": "risk-management-fundamentals",
+    "fee_zar": "4950",
+    "display": "R4 950"
+  },
+  {
+    "programme_code": "CMP-101",
+    "slug": "popia-and-data-protection",
+    "fee_zar": "2950",
+    "display": "R2 950"
+  },
+  {
+    "programme_code": "DIG-101",
+    "slug": "digital-literacy",
+    "fee_zar": "1950",
+    "display": "R1 950"
+  },
+  {
+    "programme_code": "DIG-102",
+    "slug": "microsoft-365-workplace-productivity",
+    "fee_zar": "2950",
+    "display": "R2 950"
+  },
+  {
+    "programme_code": "DIG-103",
+    "slug": "excel-essentials",
+    "fee_zar": "2450",
+    "display": "R2 450"
+  },
+  {
+    "programme_code": "DIG-104",
+    "slug": "advanced-excel",
+    "fee_zar": "3950",
+    "display": "R3 950"
+  },
+  {
+    "programme_code": "DIG-105",
+    "slug": "cybersecurity-awareness",
+    "fee_zar": "2450",
+    "display": "R2 450"
+  },
+  {
+    "programme_code": "DIG-106",
+    "slug": "ai-for-business-productivity",
+    "fee_zar": "3950",
+    "display": "R3 950"
+  },
+  {
+    "programme_code": "DAT-101",
+    "slug": "power-bi-for-business-reporting",
+    "fee_zar": "4950",
+    "display": "R4 950"
+  },
+  {
+    "programme_code": "DAT-102",
+    "slug": "data-literacy-for-managers",
+    "fee_zar": "3950",
+    "display": "R3 950"
+  },
+  {
+    "programme_code": "DAT-103",
+    "slug": "sql-and-database-fundamentals",
+    "fee_zar": "5950",
+    "display": "R5 950"
+  },
+  {
+    "programme_code": "CYB-101",
+    "slug": "cybersecurity-fundamentals",
+    "fee_zar": "5950",
+    "display": "R5 950"
+  },
+  {
+    "programme_code": "AI-201",
+    "slug": "ai-for-executives-and-public-leaders",
+    "fee_zar": "7950",
+    "display": "R7 950"
+  },
+  {
+    "programme_code": "DAT-201",
+    "slug": "data-analytics-bootcamp",
+    "fee_zar": "8950",
+    "display": "R8 950"
+  },
+  {
+    "programme_code": "PM-101",
+    "slug": "project-management-fundamentals",
+    "fee_zar": "4950",
+    "display": "R4 950"
+  },
+  {
+    "programme_code": "PM-201",
+    "slug": "advanced-project-management",
+    "fee_zar": "5950",
+    "display": "R5 950"
+  },
+  {
+    "programme_code": "PM-102",
+    "slug": "project-scheduling-gantt-cpm-and-pert",
+    "fee_zar": "4950",
+    "display": "R4 950"
+  },
+  {
+    "programme_code": "MER-101",
+    "slug": "monitoring-evaluation-and-reporting-fundamentals",
+    "fee_zar": "4950",
+    "display": "R4 950"
+  },
+  {
+    "programme_code": "OPS-101",
+    "slug": "operations-management",
+    "fee_zar": "4950",
+    "display": "R4 950"
+  },
+  {
+    "programme_code": "FAC-101",
+    "slug": "facilities-management",
+    "fee_zar": "4950",
+    "display": "R4 950"
+  },
+  {
+    "programme_code": "PUB-101",
+    "slug": "public-management-fundamentals",
+    "fee_zar": "4950",
+    "display": "R4 950"
+  },
+  {
+    "programme_code": "MUN-101",
+    "slug": "local-government-management",
+    "fee_zar": "5250",
+    "display": "R5 250"
+  },
+  {
+    "programme_code": "SCM-201",
+    "slug": "public-procurement-and-scm-fundamentals",
+    "fee_zar": "5250",
+    "display": "R5 250"
+  },
+  {
+    "programme_code": "MUN-201",
+    "slug": "municipal-project-management",
+    "fee_zar": "5250",
+    "display": "R5 250"
+  },
+  {
+    "programme_code": "MER-201",
+    "slug": "monitoring-and-evaluation-for-public-programmes",
+    "fee_zar": "5250",
+    "display": "R5 250"
+  },
+  {
+    "programme_code": "PUB-102",
+    "slug": "public-sector-ethics-and-governance",
+    "fee_zar": "4750",
+    "display": "R4 750"
+  },
+  {
+    "programme_code": "SCM-101",
+    "slug": "supply-chain-management-fundamentals",
+    "fee_zar": "4950",
+    "display": "R4 950"
+  },
+  {
+    "programme_code": "SCM-102",
+    "slug": "procurement-management",
+    "fee_zar": "4750",
+    "display": "R4 750"
+  },
+  {
+    "programme_code": "SCM-103",
+    "slug": "inventory-and-stock-control",
+    "fee_zar": "3250",
+    "display": "R3 250"
+  },
+  {
+    "programme_code": "LOG-101",
+    "slug": "logistics-management-fundamentals",
+    "fee_zar": "4950",
+    "display": "R4 950"
+  },
+  {
+    "programme_code": "FLT-101",
+    "slug": "fleet-management-fundamentals",
+    "fee_zar": "4750",
+    "display": "R4 750"
+  },
+  {
+    "programme_code": "SCM-104",
+    "slug": "supplier-and-contract-management",
+    "fee_zar": "4950",
+    "display": "R4 950"
+  },
+  {
+    "programme_code": "AGR-101",
+    "slug": "farm-business-management",
+    "fee_zar": "4250",
+    "display": "R4 250"
+  },
+  {
+    "programme_code": "AGR-102",
+    "slug": "agribusiness-planning-and-market-access",
+    "fee_zar": "4750",
+    "display": "R4 750"
+  },
+  {
+    "programme_code": "COOP-201",
+    "slug": "cooperative-financial-management",
+    "fee_zar": "3250",
+    "display": "R3 250"
+  },
+  {
+    "programme_code": "AGR-103",
+    "slug": "farm-bookkeeping-and-record-keeping",
+    "fee_zar": "2950",
+    "display": "R2 950"
+  },
+  {
+    "programme_code": "RUR-101",
+    "slug": "rural-retail-and-spaza-enterprise-management",
+    "fee_zar": "2950",
+    "display": "R2 950"
+  },
+  {
+    "programme_code": "AGR-104",
+    "slug": "agricultural-health-and-safety",
+    "fee_zar": "2450",
+    "display": "R2 450"
+  }
+]
